@@ -1,33 +1,37 @@
 #!/usr/bin/env python3
-"""Name the Final Boss -- make.fun entry program.
+"""Final-boss name entry for make.fun.
 
-This program outputs one invented name for a video game's final boss
-and nothing else. It writes the name to a file called entry.txt inside
-the directory named by the MAKEFUN_OUTPUT_DIR environment variable
-(``/output`` when the variable is absent) and also prints it.
+The entry is a single invented name for the last boss of a video game.
+This program puts that name, on its own, into entry.txt under the
+output folder the grader provides (MAKEFUN_OUTPUT_DIR, falling back
+to a local ./output folder when the variable is absent), then echoes
+the name on stdout.
 
-The name is a plain constant, so the program never touches the clock,
-randomness, the network, or any input file: every run produces exactly
-the same bytes and exits with status 0.
+Nothing varies between runs: the name is fixed, there is no clock or
+random input, and the program never touches the network, so two runs
+leave identical bytes behind and the process always exits zero.
 """
 
-import os
-import sys
+from os import environ
+from pathlib import Path
 
-FINAL_BOSS_NAME = "Morvath, the Eater of Dawns"
-OUTPUT_NAME = "entry.txt"
-
-
-def main() -> int:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    dest = os.path.join(out_dir, OUTPUT_NAME)
-    with open(dest, "w", encoding="utf-8", newline="\n") as out:
-        out.write(FINAL_BOSS_NAME + "\n")
-    os.chmod(dest, 0o644)
-    print(FINAL_BOSS_NAME)
-    return 0
+NAME = "Morvath, the Eater of Dawns"
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+def entry_path() -> Path:
+    """Return the entry.txt path inside the output folder, making it first."""
+    out = environ.get("MAKEFUN_OUTPUT_DIR") or "output"
+    folder = Path(out)
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / "entry.txt"
+
+
+def main() -> None:
+    """Write the boss name to entry.txt and print it."""
+    target = entry_path()
+    target.write_text(NAME + "\n", encoding="utf-8")
+    target.chmod(0o644)
+    print(NAME)
+
+
+main()
